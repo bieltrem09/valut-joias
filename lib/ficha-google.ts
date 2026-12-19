@@ -139,7 +139,7 @@ async function seguir(url: string): Promise<string[]> {
 
 /** Faz a busca do Google Maps e devolve os lugares encontrados. */
 /** Abre uma página do Google Maps e lê a ficha que ela pré-carrega (busca solta ou lugar exato). */
-async function lugaresDaPagina(pagina: string): Promise<Lugar[]> {
+export async function lugaresDaPagina(pagina: string): Promise<Lugar[]> {
   const html = await (await pegar(pagina)).text();
   const href = html.match(/href="(\/(?:search\?tbm=map|maps\/preview\/place\?)[^"]+)"/)?.[1];
   if (!href) return [];
