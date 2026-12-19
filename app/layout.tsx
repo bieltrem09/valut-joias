@@ -74,19 +74,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {modoDemo && (
                 <p role="status" className="bg-accent px-4 py-2 text-center text-12 text-accent-foreground md:px-8">
                   <span className="font-medium">Demonstração do Basik7.</span> Os dados são de exemplo: pode clicar e cadastrar à vontade, tudo volta ao normal sozinho.
-                  {process.env.DEMO_WHATSAPP && (
-                    <>
-                      {" "}
-                      <a
-                        href={`https://wa.me/${process.env.DEMO_WHATSAPP.replace(/\D/g, "")}?text=${encodeURIComponent("Oi! Vi a demonstração do Basik7 e quero saber como assinar.")}`}
-                        className="font-medium underline underline-offset-4"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Quero assinar
-                      </a>
-                    </>
-                  )}
+                  {" "}
+                  <Link href="/assinar" className="font-medium underline underline-offset-4">
+                    Quero assinar
+                  </Link>
                 </p>
               )}
               {!persistente && !modoDemo && (

@@ -28,7 +28,6 @@ export default async function AssinantesPage({ searchParams }: Props) {
   const { area } = await searchParams;
   const a = AREAS[(area ?? "") as keyof typeof AREAS] ?? AREAS.prospeccao;
   const Icone = a.icone;
-  const zap = process.env.DEMO_WHATSAPP?.replace(/\D/g, "");
 
   return (
     <div className="mx-auto grid max-w-xl gap-6 py-6 md:py-12">
@@ -49,16 +48,12 @@ export default async function AssinantesPage({ searchParams }: Props) {
           Na demonstração você vê vendas, placas, clientes, estoque, fornecedores e despesas funcionando. Esta parte fica liberada para quem assina o Basik7.
         </p>
         <div className="flex flex-wrap gap-2">
-          {zap && (
-            <a
-              href={`https://wa.me/${zap}?text=${encodeURIComponent(`Oi! Vi a demonstração do Basik7 e quero liberar a ${a.titulo}.`)}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-11 items-center rounded-control bg-primary px-5 text-14 font-medium text-primary-foreground shadow-hairline transition-transform duration-150 active:scale-[0.98]"
-            >
-              Quero assinar
-            </a>
-          )}
+          <Link
+            href="/assinar"
+            className="inline-flex h-11 items-center rounded-control bg-primary px-5 text-14 font-medium text-primary-foreground shadow-hairline transition-transform duration-150 active:scale-[0.98]"
+          >
+            Liberar com o plano Basik7
+          </Link>
           <Link href="/" className="inline-flex h-11 items-center rounded-control px-4 text-14 font-medium ring-1 ring-border hover-fine:bg-muted">
             Voltar ao painel
           </Link>
