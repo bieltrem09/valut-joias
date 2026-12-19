@@ -10,7 +10,7 @@ import { Aurora } from "@/components/shell/aurora";
 import { InstalarApp } from "@/components/shell/instalar-app";
 import { VigiaErros } from "@/components/shell/vigia-erros";
 import { Abertura } from "@/components/shell/abertura";
-import { persistente } from "@/lib/db";
+import { modoDemo, persistente } from "@/lib/db";
 import Link from "next/link";
 import "./globals.css";
 import { dono } from "@/lib/dono";
@@ -70,7 +70,25 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="flex min-h-dvh">
             <Sidebar nome={nome} email={email} />
             <div className="flex min-w-0 flex-1 flex-col">
-              {!persistente && (
+              {modoDemo && (
+                <p role="status" className="bg-accent px-4 py-2 text-center text-12 text-accent-foreground md:px-8">
+                  <span className="font-medium">Demonstração do Basik7.</span> Os dados são de exemplo: pode clicar e cadastrar à vontade, tudo volta ao normal sozinho.
+                  {process.env.DEMO_WHATSAPP && (
+                    <>
+                      {" "}
+                      <a
+                        href={`https://wa.me/${process.env.DEMO_WHATSAPP.replace(/\D/g, "")}?text=${encodeURIComponent("Oi! Vi a demonstração do Basik7 e quero saber como assinar.")}`}
+                        className="font-medium underline underline-offset-4"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Quero assinar
+                      </a>
+                    </>
+                  )}
+                </p>
+              )}
+              {!persistente && !modoDemo && (
                 <p role="status" className="bg-pending-soft px-4 py-2 text-center text-12 text-foreground md:px-8">
                   Banco temporário: o que você cadastrar pode sumir.{" "}
                   <Link href="/configuracoes" className="font-medium underline underline-offset-4">

@@ -8,6 +8,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import * as schema from "./schema";
 import { DDL } from "./ddl";
+import { modoDemo, semear } from "./demo";
 
 /**
  * Postgres em todo lugar:
@@ -16,7 +17,8 @@ import { DDL } from "./ddl";
  * - Local, sem URL: PGlite (Postgres embutido) em data/pglite. Nada para instalar.
  * - Na Vercel sem URL: PGlite em memória, que some — o painel avisa (ver `persistente`).
  */
-const DB_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
+// Na demonstração nunca usa banco de verdade, mesmo que alguma URL esteja configurada.
+const DB_URL = process.env.DEMO_MODE === "1" ? "" : process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
 
 export const bancoRemoto = !!DB_URL;
 export const persistente = bancoRemoto || !process.env.VERCEL;
@@ -87,9 +89,17 @@ function conectar(): Estado {
     dir = path.join(process.cwd(), "data", "pglite");
     fs.mkdirSync(dir, { recursive: true });
   }
-  const client = new PGlite(dir);
+  // Demonstração: sempre em memória, para cada visitante começar do mesmo ponto.
+  const client = new PGlite(modoDemo ? undefined : dir);
   // A API do drizzle é a mesma; o tipo do node-postgres serve para os dois.
-  return { db: drizzlePglite(client, { schema }) as unknown as DB, ddl: () => client.exec(DDL) };
+  const pdb = drizzlePglite(client, { schema }) as unknown as DB;
+  return {
+    db: pdb,
+    ddl: async () => {
+      await client.exec(DDL);
+      if (modoDemo) await semear(pdb);
+    },
+  };
 }
 
 /** Conecta no primeiro uso (nunca durante o build, que só importa o módulo). */
@@ -136,3 +146,4 @@ export async function emSerie(qs: PromiseLike<unknown>[]) {
 }
 
 export { schema };
+export { modoDemo };
