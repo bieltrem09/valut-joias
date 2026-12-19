@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { ESTILOS } from "./mentora-estilos";
+import { ROTEIRO_VISITA } from "./mentora-roteiro";
 import { ETAPAS, ROTULOS, falaParaOuvir, falaPronta } from "./mentora";
 
 describe("estilos de vendedor", () => {
-  const todos = [...ETAPAS.flatMap((e) => e.roteiros), ...ESTILOS.flatMap((e) => e.roteiros)];
+  const todos = [...ETAPAS.flatMap((e) => e.roteiros), ...ESTILOS.flatMap((e) => e.roteiros), ...ROTEIRO_VISITA];
 
   it("não repete id de roteiro (favoritos dependem disso)", () => {
     const ids = todos.map((r) => r.id);

@@ -29,6 +29,8 @@ export const REGRAS_DE_OURO: { titulo: string; texto: string }[] = [
   { titulo: "Pergunte antes de mostrar", texto: "Uma boa pergunta vale mais que três argumentos. Deixe ele falar dos clientes dele." },
   { titulo: "Faça ele enxergar a necessidade", texto: "Ligue o que ele disse (“o cliente elogia”) com o que o Google mostra (poucas avaliações). Quando ele mesmo vê a diferença, já quer resolver." },
   { titulo: "Venda o resultado", texto: "Fale de cliente novo chegando pelo Google e de quanto a placa se paga, não de NFC e chip." },
+  { titulo: "Troque argumento por pergunta", texto: "A gente acredita mais no que fala do que no que ouve. Pergunte e deixe o dono montar os próprios motivos." },
+  { titulo: "Use o cliente que está ali", texto: "Pergunte a quem está sendo atendido se indicaria o lugar, e termine com ele avaliando pela placa na hora." },
   { titulo: "Coloque na mão", texto: "A placa na mão do dono, com o celular dele, vende mais que qualquer explicação." },
   { titulo: "Sempre deixe uma porta", texto: "Nunca saia com um “não” seco. Saia com um “posso voltar mês que vem?”." },
 ];
@@ -38,6 +40,7 @@ export const EVITAR: { frase: string; troque: string }[] = [
   { frase: "“É uma promoção só hoje.”", troque: "“Pensa com calma, eu passo aqui na sexta.”" },
   { frase: "“Todo mundo já tem.”", troque: "“A {vizinho} aqui do lado começou a usar mês passado.”" },
   { frase: "Falar do preço antes de mostrar a placa funcionando.", troque: "Mostre o toque primeiro; o preço vem quando ele perguntar." },
+  { frase: "“Consigo te dar um desconto pra fechar.”", troque: "“Se a gente se acertar no valor, tem mais alguma coisa que te impede de ficar com a placa?”" },
   { frase: "Chegar no horário de pico.", troque: "Passe no começo da tarde ou depois do almoço, quando o movimento cai." },
 ];
 

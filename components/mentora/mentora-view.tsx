@@ -21,6 +21,7 @@ import {
   type Valores,
 } from "@/lib/mentora";
 import { ESTILOS } from "@/lib/mentora-estilos";
+import { ROTEIRO_VISITA } from "@/lib/mentora-roteiro";
 import type { GravacaoInfo } from "@/lib/data/mentora";
 import { BotaoOuvir, Gravador, VozProvider, useTotalGravacoes, useVozIa } from "./voz";
 import { formatRating } from "@/lib/format";
@@ -108,6 +109,8 @@ function Mentora({ leads }: { leads: LeadMentora[] }) {
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
         <SuaVoz total={todos.length} />
+
+        <RoteiroVisita valores={valores} onTreinar={() => setTreino(ROTEIRO_VISITA)} />
 
         {/* Regras de ouro */}
         <section aria-labelledby="regras" className="grid grid-cols-[minmax(0,1fr)] gap-3">
@@ -463,6 +466,96 @@ function EstilosVendedor({
           </ol>
         </motion.div>
       </AnimatePresence>
+    </section>
+  );
+}
+
+/** O roteiro inteiro da visita, numa ordem só: do "bom dia" até a venda e o pós-venda. */
+function RoteiroVisita({ valores, onTreinar }: { valores: Valores; onTreinar: () => void }) {
+  const [aberto, setAberto] = React.useState<string | null>(ROTEIRO_VISITA[1].id);
+  return (
+    <section aria-labelledby="roteiro-visita" className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="roteiro-visita" className="text-16 font-semibold tracking-[-0.01em]">
+            Roteiro da visita, do bom dia à venda
+          </h2>
+          <p className="mt-1 max-w-xl text-13 text-muted-foreground">
+            {ROTEIRO_VISITA.length} passos na ordem. Cada um tem o que falar, o que conquistar antes de seguir e o que responder se o dono travar.
+          </p>
+        </div>
+        <Button variant="secondary" onClick={onTreinar}>
+          <Dumbbell strokeWidth={1.5} /> Treinar o roteiro
+        </Button>
+      </div>
+      <ol className="grid gap-2">
+        {ROTEIRO_VISITA.map((r, i) => {
+          const novaFase = i === 0 || ROTEIRO_VISITA[i - 1].fase !== r.fase;
+          const estaAberto = aberto === r.id;
+          return (
+            <li key={r.id} className="grid gap-2">
+              {novaFase && <p className="eyebrow mt-2 text-primary">{r.fase}</p>}
+              <div className={cn("surface grid gap-3 p-4 transition-shadow duration-200", estaAberto && "ring-1 ring-primary/40")}>
+                <button type="button" onClick={() => setAberto(estaAberto ? null : r.id)} aria-expanded={estaAberto} className="flex items-start gap-3 text-left">
+                  <span className={cn("grid size-7 shrink-0 place-items-center rounded-full font-mono text-12 font-medium tabular", estaAberto ? "bg-primary text-primary-foreground" : "ring-1 ring-border")}>
+                    {i + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-14 font-semibold">{r.titulo}</span>
+                    <span className="block text-12 text-muted-foreground">{r.objetivo}</span>
+                  </span>
+                  <ChevronDown className={cn("mt-1 size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none", estaAberto && "rotate-180")} strokeWidth={1.5} />
+                </button>
+                {estaAberto && (
+                  <div className="grid gap-3 pl-10">
+                    <p className="text-12 text-muted-foreground">{r.quando}</p>
+                    <Fala r={r} valores={valores} />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <BotaoOuvir roteiroId={r.id} texto={falaParaOuvir(r.fala, valores)} tom={r.tom} />
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(falaPronta(r.fala, valores));
+                            toast.success("Fala copiada");
+                          } catch {
+                            toast.error("Não deu para copiar aqui.");
+                          }
+                        }}
+                      >
+                        <Copy strokeWidth={1.5} /> Copiar
+                      </Button>
+                    </div>
+                    {r.seDisser && (
+                      <div className="grid gap-2 rounded-card bg-muted/60 p-3">
+                        <p className="text-12 font-medium">Se ele disser…</p>
+                        <ul className="grid gap-2">
+                          {r.seDisser.map((d) => (
+                            <li key={d.disse} className="grid gap-0.5 text-13">
+                              <span className="font-medium">“{d.disse}”</span>
+                              <span className="text-subtle-foreground">{falaPronta(d.responda, valores)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    <p className="text-12 leading-relaxed text-muted-foreground">
+                      <span className="font-medium text-foreground">Por que funciona: </span>
+                      {r.porque}
+                    </p>
+                    {i < ROTEIRO_VISITA.length - 1 && (
+                      <Button size="sm" variant="secondary" className="justify-self-start" onClick={() => setAberto(ROTEIRO_VISITA[i + 1].id)}>
+                        Próximo passo
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }
