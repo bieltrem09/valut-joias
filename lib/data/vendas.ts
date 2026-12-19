@@ -139,3 +139,12 @@ export async function listEmpresasParaSelect() {
   await ready();
   return db.select({ id: s.empresas.id, nome: s.empresas.nome, cidade: s.empresas.cidade }).from(s.empresas).orderBy(s.empresas.nome);
 }
+
+/** Data da primeira venda ou despesa registrada (o "início" do negócio no painel). */
+export async function inicioDoNegocio(): Promise<ISODate | null> {
+  await ready();
+  const [v] = await db.select({ d: sql<string | null>`min(${s.vendas.data})` }).from(s.vendas);
+  const [d] = await db.select({ d: sql<string | null>`min(${s.despesas.data})` }).from(s.despesas);
+  const datas = [v?.d, d?.d].filter((x): x is string => !!x).sort();
+  return (datas[0] as ISODate | undefined) ?? null;
+}

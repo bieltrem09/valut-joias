@@ -72,6 +72,19 @@ O mapa é o **Google Maps de verdade**, pelo embed público (`maps.google.com/ma
 
 Cada estabelecimento recebe uma nota de 0 a 100 para o seu produto (`lib/prospeccao.ts`, com testes): poucas avaliações para o movimento, nota alta, celular público (WhatsApp) e falta de site. "Por quê" mostra cada ponto. Os leads vão para o **funil** (Novo → Contatado → Negociando → Fechado/Perdido); "Virar cliente" cadastra a empresa.
 
+## Rota de visitas (/rota)
+
+Escolha um nicho e se quer os comércios "mais a melhorar" (nota baixa, melhor argumento para a placa) ou "mais bem avaliados" (negócio forte). O painel acha até 10 perto de você e monta a ordem de visita com o trajeto no mapa.
+
+- **Busca:** a mesma busca pública do Google Maps usada no cadastro de clientes (`lib/rota/buscar.ts`). Sem chave e sem custo. Se o Google mudar a página, a busca pode parar e precisa de ajuste.
+- **Ranking:** `lib/rota/ranking.ts`. "Mais bem avaliados" usa nota bayesiana (m = 30); "mais a melhorar" ordena pela nota mais baixa, desempatando por mais avaliações. O ranking decide quem entra; a ordem de visita vem do roteador.
+- **Ordem e trajeto:** OSRM aberto do OpenStreetMap (`routing.openstreetmap.de` a pé, `router.project-osrm.org` de carro), serviço `trip`, sem chave. Se não responder, a ordem sai de vizinho mais próximo + 2-opt (`lib/rota/ordem.ts`) e as distâncias viram estimativa em linha reta.
+- **Mapa:** Leaflet com o mapa base da CARTO (claro e escuro, segue o tema).
+- **GPS:** `hooks/use-posicao-atual.ts`. Só funciona em HTTPS ou localhost. Recalcula a rota só quando você sai mais de 150 m do trajeto (4 s de espera), pula uma parada ou muda a ordem; entre recálculos, distância e tempo restantes são calculados no aparelho. A menos de 40 m da próxima parada aparece "Você chegou".
+- **Visitas:** tabela `visitas`. "Fechou" oferece criar o cliente já com os dados do Google.
+- **Sem localização:** dá para digitar um endereço ou abrir a demonstração (10 pizzarias fictícias no centro de Campinas, com a posição andando sozinha).
+- A última rota fica salva no aparelho (sobrevive a recarregar a aba) até tocar em "Nova rota".
+
 ## Estoque
 
 A aba **Estoque** guarda o que você tem para vender: até 8 fotos por produto (a primeira é a capa), nome, código (SKU), categoria, descrição, preço, custo (com a margem na hora), estoque mínimo, unidade, fornecedor, onde fica guardado e detalhes livres (cor, tamanho, material…).

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { parsePeriod } from "@/lib/period";
 import { listDespesas, totalDespesasAnterior } from "@/lib/data/despesas";
-import { getResumo } from "@/lib/data/vendas";
+import { getResumo, inicioDoNegocio } from "@/lib/data/vendas";
 import { DespesasView } from "@/components/despesas/despesas-view";
 import { PageIntro } from "@/components/shell/page-intro";
 import { formatBRL, formatPct } from "@/lib/format";
@@ -12,7 +12,8 @@ export const metadata: Metadata = { title: "Despesas" };
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function DespesasPage({ searchParams }: Props) {
-  const period = parsePeriod(await searchParams);
+  const sp = await searchParams;
+  const period = parsePeriod(sp, undefined, sp.p === "tudo" ? await inicioDoNegocio() : null);
   const [despesas, resumo, anterior] = await Promise.all([listDespesas(period), getResumo(period), totalDespesasAnterior(period)]);
   const total = despesas.reduce((a, d) => a + d.valor, 0);
   const v = variacao(total, anterior);

@@ -923,3 +923,125 @@ html[data-abertura="1"] body {
     animation: none;
   }
 }
+
+/* Mapa da aba Rota (components/rota/mapa-rota.tsx). */
+.mapa-rota {
+  background: var(--muted);
+  font-family: var(--font-instrument), sans-serif;
+}
+.mapa-rota .leaflet-control-attribution {
+  background: color-mix(in oklch, var(--background) 80%, transparent);
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
+.mapa-rota .leaflet-control-attribution a {
+  color: inherit;
+}
+.mapa-rota .leaflet-bar a {
+  background: var(--card);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+.rota-contorno {
+  stroke: oklch(1 0 0 / 0.92);
+  fill: none;
+}
+.dark .rota-contorno {
+  stroke: oklch(0.2 0.03 287 / 0.9);
+}
+.rota-linha {
+  stroke: var(--primary);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rota-feita {
+  stroke: var(--muted-foreground);
+  stroke-opacity: 0.45;
+  fill: none;
+}
+.rota-fluxo {
+  stroke: oklch(0.95 0.05 292);
+  stroke-opacity: 0.85;
+  stroke-dasharray: 2 12;
+  stroke-linecap: round;
+  fill: none;
+  animation: rota-fluxo 2s linear infinite;
+}
+@keyframes rota-fluxo {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+.rota-pin {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  font: 500 12px/1 var(--font-jetbrains), monospace;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 0 0 2px var(--primary), 0 2px 6px oklch(0 0 0 / 0.25);
+  transition: background-color 200ms ease-out, color 200ms ease-out, box-shadow 200ms ease-out;
+  cursor: pointer;
+}
+.rota-pin[data-estado="proxima"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 14px;
+  box-shadow: 0 0 0 3px oklch(1 0 0 / 0.9), 0 4px 12px oklch(0 0 0 / 0.3);
+}
+.rota-pin[data-estado="visitada"],
+.rota-pin[data-estado="pulada"] {
+  background: var(--muted);
+  color: var(--muted-foreground);
+  box-shadow: 0 0 0 2px var(--border);
+}
+.rota-pin[data-estado="passando"] {
+  animation: rota-pulso 1.6s ease-out infinite;
+}
+.rota-pin[data-sel="true"] {
+  box-shadow: 0 0 0 3px var(--ring), 0 4px 12px oklch(0 0 0 / 0.3);
+}
+@keyframes rota-pulso {
+  0% {
+    box-shadow: 0 0 0 2px var(--primary), 0 0 0 0 color-mix(in oklch, var(--primary) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 2px var(--primary), 0 0 0 14px transparent;
+  }
+}
+.rota-eu {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.rota-eu-ponto {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: oklch(0.62 0.19 255);
+  box-shadow: 0 0 0 3px oklch(1 0 0), 0 2px 6px oklch(0 0 0 / 0.3);
+}
+.rota-eu-cone {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from -25deg at 50% 50%, oklch(0.62 0.19 255 / 0.35) 0deg 50deg, transparent 50deg);
+  border-radius: 999px;
+  mask: radial-gradient(circle, #000 60%, transparent 61%);
+}
+.rota-eu-halo {
+  fill: oklch(0.62 0.19 255);
+  fill-opacity: 0.12;
+  stroke: oklch(0.62 0.19 255);
+  stroke-opacity: 0.3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rota-fluxo,
+  .rota-pin[data-estado="passando"] {
+    animation: none;
+  }
+}

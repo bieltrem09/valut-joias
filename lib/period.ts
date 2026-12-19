@@ -1,6 +1,6 @@
 import { addDays, diffDays, isISODate, shortDate, todaySP, type ISODate } from "./dates";
 
-export const PERIOD_KEYS = ["hoje", "ontem", "7d", "30d", "custom"] as const;
+export const PERIOD_KEYS = ["hoje", "ontem", "7d", "30d", "tudo", "custom"] as const;
 export type PeriodKey = (typeof PERIOD_KEYS)[number];
 export const DEFAULT_PERIOD: PeriodKey = "30d";
 
@@ -9,6 +9,7 @@ export const PERIOD_LABEL: Record<PeriodKey, string> = {
   ontem: "Ontem",
   "7d": "7 dias",
   "30d": "30 dias",
+  tudo: "Desde o início",
   custom: "Personalizado",
 };
 
@@ -27,7 +28,8 @@ export type Period = {
 type SP = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-export function parsePeriod(sp: SP, today: ISODate = todaySP()): Period {
+/** `inicio`: data da primeira venda (ou despesa), usada em "Desde o início". */
+export function parsePeriod(sp: SP, today: ISODate = todaySP(), inicio?: ISODate | null): Period {
   const raw = first(sp.p);
   const key: PeriodKey = (PERIOD_KEYS as readonly string[]).includes(raw ?? "") ? (raw as PeriodKey) : DEFAULT_PERIOD;
 
@@ -51,6 +53,11 @@ export function parsePeriod(sp: SP, today: ISODate = todaySP()): Period {
       de = addDays(today, -6);
       frase = "nos últimos 7 dias";
       fraseAnterior = "os 7 dias anteriores";
+      break;
+    case "tudo":
+      de = inicio && inicio <= today ? inicio : today;
+      frase = "desde o início";
+      fraseAnterior = "antes de começar";
       break;
     case "custom": {
       const a = first(sp.de);

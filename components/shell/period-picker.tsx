@@ -16,6 +16,7 @@ const PILLS: { key: Exclude<PeriodKey, "custom">; label: string }[] = [
   { key: "ontem", label: "Ontem" },
   { key: "7d", label: "7 dias" },
   { key: "30d", label: "30 dias" },
+  { key: "tudo", label: "Desde o início" },
 ];
 
 /** O período mora na URL (?p=30d). O pill se move na hora; os dados chegam em seguida. */

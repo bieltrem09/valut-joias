@@ -361,3 +361,23 @@ export type VendaStatus = Venda["status"];
 export type DespesaCategoria = Despesa["categoria"];
 export type Produto = typeof produtos.$inferSelect;
 export type Movimento = typeof movimentos.$inferSelect;
+
+/** Visitas feitas na rua pela aba Rota: o que aconteceu em cada parada. */
+export const visitas = pgTable(
+  "visitas",
+  {
+    id: serial("id").primaryKey(),
+    placeId: text("place_id").notNull(),
+    nomeEmpresa: text("nome_empresa").notNull(),
+    data: text("data").notNull(),
+    resultado: text("resultado", { enum: ["fechou", "pensar", "sem-interesse", "volto", "sem-dono"] }).notNull(),
+    notas: text("notas"),
+    valor: doublePrecision("valor"),
+    lat: doublePrecision("lat"),
+    lng: doublePrecision("lng"),
+    empresaId: integer("empresa_id"),
+    criadaEm: text("criada_em").notNull(),
+  },
+  (t) => [index("visitas_place_idx").on(t.placeId)],
+);
+export type Visita = typeof visitas.$inferSelect;

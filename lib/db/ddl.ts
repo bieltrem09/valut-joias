@@ -236,4 +236,18 @@ create table if not exists gravacoes (
 );
 alter table fornecedores add column if not exists link_compra text;
 alter table empresas add column if not exists link_avaliacao text;
+create table if not exists visitas (
+  id serial primary key,
+  place_id text not null,
+  nome_empresa text not null,
+  data text not null,
+  resultado text not null,
+  notas text,
+  valor double precision,
+  lat double precision,
+  lng double precision,
+  empresa_id integer,
+  criada_em text not null
+);
+create index if not exists visitas_place_idx on visitas(place_id);
 `;

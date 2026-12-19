@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { parsePeriod, PERIOD_LABEL } from "@/lib/period";
-import { getDashboard, listEmpresasParaSelect } from "@/lib/data/vendas";
+import { getDashboard, getResumo, inicioDoNegocio, listEmpresasParaSelect } from "@/lib/data/vendas";
+import { FaixaHoje } from "@/components/vendas/faixa-hoje";
+import { todaySP } from "@/lib/dates";
+import type { Period } from "@/lib/period";
 import { listProdutosParaVenda } from "@/lib/data/estoque";
 import { NovaVendaButton } from "@/components/vendas/nova-venda";
 import { HeroLucro } from "@/components/vendas/hero-lucro";
@@ -16,8 +19,15 @@ export const metadata: Metadata = { title: { absolute: "Minhas vendas · Basik7"
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function VendasPage({ searchParams }: Props) {
-  const period = parsePeriod(await searchParams);
-  const [d, empresas, produtos] = await Promise.all([getDashboard(period), listEmpresasParaSelect(), listProdutosParaVenda()]);
+  const sp = await searchParams;
+  const period = parsePeriod(sp, undefined, sp.p === "tudo" ? await inicioDoNegocio() : null);
+  const hojeISO = todaySP();
+  const [d, empresas, produtos, hoje] = await Promise.all([
+    getDashboard(period),
+    listEmpresasParaSelect(),
+    listProdutosParaVenda(),
+    getResumo({ de: hojeISO, ate: hojeISO } as Period),
+  ]);
   const { nome } = dono();
 
   return (
@@ -25,6 +35,8 @@ export default async function VendasPage({ searchParams }: Props) {
       <PageIntro eyebrow="Seu negócio" saudacao={nome ? `Olá, ${nome}` : undefined} actions={<NovaVendaButton empresas={empresas} produtos={produtos} />}>
         {resumoFrase(d.placasVendidas, d.placasVendidasAnterior, period.frase, period.fraseAnterior)}
       </PageIntro>
+
+      <FaixaHoje hoje={hoje} />
 
       <div className="grid gap-4 xl:grid-cols-3 xl:gap-5">
         <div className="xl:col-span-2 xl:row-span-1">

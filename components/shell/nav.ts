@@ -1,10 +1,11 @@
-import { ChartNoAxesColumn, GraduationCap, Nfc, Package, Radar, Receipt, Store, Truck, type LucideIcon } from "lucide-react";
+import { ChartNoAxesColumn, GraduationCap, Nfc, Package, Radar, Receipt, Route, Store, Truck, type LucideIcon } from "lucide-react";
 
 export type NavItem = { href: string; label: string; short: string; icon: LucideIcon; period: boolean };
 
 export const NAV: NavItem[] = [
   { href: "/", label: "Minhas vendas", short: "Vendas", icon: ChartNoAxesColumn, period: true },
   { href: "/placas", label: "Placas NFC", short: "Placas", icon: Nfc, period: false },
+  { href: "/rota", label: "Rota de visitas", short: "Rota", icon: Route, period: false },
   { href: "/clientes", label: "Clientes", short: "Clientes", icon: Store, period: false },
   { href: "/estoque", label: "Estoque", short: "Estoque", icon: Package, period: false },
   { href: "/fornecedores", label: "Fornecedores", short: "Compras", icon: Truck, period: false },
