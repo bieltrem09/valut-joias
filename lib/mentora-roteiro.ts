@@ -35,8 +35,8 @@ export const ROTEIRO_VISITA: PassoVisita[] = [
     tom: "leve",
     quando: "Ao entrar, olhando nos olhos.",
     objetivo: "Ganhar permissão para conversar um minuto.",
-    fala: "Bom dia! Tudo bem? Eu sou o {seuNome}, aqui de {cidade}. Qual o seu nome? Prometo ser rapidinho: te roubo um minuto pra te mostrar uma coisa que tem ajudado os comércios aqui da região no Google?",
-    porque: "Nome, de onde você é e um pedido pequeno. Quem tem a chance de dizer “agora não” fica mais à vontade para dizer “pode”.",
+    fala: "Bom dia! Tudo bem? Qual o seu nome? Prazer, eu sou o {seuNome}, trabalho com o posicionamento das empresas aqui de {cidade} no Google. Prometo ser rapidinho: te roubo um minuto?",
+    porque: "Nome dele, nome seu e um pedido pequeno. “Trabalho com posicionamento no Google” soa como especialista, não como mais um vendedor.",
     seDisser: [
       { disse: "Agora não posso", responda: "Sem problema nenhum. Que horário fica mais tranquilo pra você? Passo amanhã depois do almoço?" },
       { disse: "Não tenho interesse", responda: "Tranquilo. Só pra eu entender: vocês já têm algum jeito de pedir avaliação no Google pros clientes ou ainda não?" },
@@ -83,6 +83,16 @@ export const ROTEIRO_VISITA: PassoVisita[] = [
     porque: "Pergunta de situação: a resposta quase sempre é “não” ou “às vezes”. Quem apontou o problema foi ele.",
   },
   {
+    id: "visita-conta",
+    fase: "Mostrar o problema",
+    titulo: "A conta dos clientes perdidos",
+    tom: "direto",
+    quando: "Depois que ele admitir que não pede avaliação. Fale devagar.",
+    objetivo: "Fazer ele ver, com os números dele, quantas avaliações já saíram pela porta.",
+    fala: "Quantos clientes passam aqui por dia, mais ou menos? … Então pensa: com uns 20 por dia, em 10 dias são 200 clientes. Vocês têm {avaliacoes} avaliações e estão aqui há muito mais tempo que isso. Quanta avaliação já foi embora sem ninguém pedir?",
+    porque: "Troque o 20 pelo número que ele disser. Ver que juntou em anos o que dava para juntar em dias é a necessidade mais clara que existe.",
+  },
+  {
     id: "visita-pesquisa",
     fase: "Mostrar o problema",
     titulo: "Pesquisa ao vivo",
@@ -119,7 +129,7 @@ export const ROTEIRO_VISITA: PassoVisita[] = [
     tom: "leve",
     quando: "Logo depois do “ajudaria”.",
     objetivo: "Fazer ele entender em dois segundos como funciona.",
-    fala: "É exatamente isso que essa plaquinha faz. Funciona igual à maquininha de cartão: o cliente aproxima o celular e já abre a página de avaliação do {estabelecimento}. Quem não tem aproximação aponta a câmera no QR code.",
+    fala: "É exatamente isso que essa plaquinha faz. Funciona igual à maquininha de cartão: o cliente aproxima o celular, sem aplicativo, e já abre a avaliação do {estabelecimento}. Quem não tem aproximação aponta a câmera no QR code. Olha a qualidade: acrílico que não arranha, com adesivo atrás pra fixar onde você quiser.",
     porque: "Comparar com algo que ele usa todo dia tira o medo de tecnologia. Só agora a placa aparece, como resposta ao que ele pediu.",
   },
   {
@@ -155,7 +165,7 @@ export const ROTEIRO_VISITA: PassoVisita[] = [
     tom: "direto",
     quando: "Com ele concordando. Depois de perguntar, fique em silêncio.",
     objetivo: "Assumir a venda com naturalidade.",
-    fala: "Faz sentido pra você? Então eu já deixo configurada com o link do {estabelecimento}. Prefere que eu coloque aqui no caixa ou perto da porta?",
+    fala: "Faz sentido você ter isso pra não deixar mais nenhum cliente sair sem avaliar? Então vamos fazer a instalação agora: prefere que eu coloque aqui no caixa ou perto da porta?",
     porque: "Pergunta se faz sentido, assume a venda e oferece duas opções de lugar em vez de “quer ou não quer”.",
     seDisser: [
       { disse: "Hesitou ou ficou em silêncio", responda: "Me fala uma coisa: se a gente se acertar no valor, tem algum outro motivo que te impediria de ficar com a placa hoje?" },
