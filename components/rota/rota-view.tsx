@@ -148,6 +148,22 @@ export function RotaView({ ticketMedio }: { ticketMedio: number }) {
 
       {fonte?.tipo === "gps" && gps.estado === "pedindo" && !gps.posicao && <p className="text-12 text-muted-foreground">Procurando sua localização…</p>}
 
+      {!precisaLocal && fonte?.tipo !== "demo" && (
+        <details className="group text-13">
+          <summary className="cursor-pointer list-none text-muted-foreground underline decoration-border underline-offset-4 hover-fine:text-foreground">
+            {fonte?.tipo === "manual" ? "Partir de outro endereço" : "A localização está errada? Partir de um endereço"}
+          </summary>
+          <div className="mt-2 grid gap-2">
+            <FormEndereco onEndereco={(ponto) => setFonte({ tipo: "manual", ponto })} />
+            {fonte?.tipo === "manual" && (
+              <button type="button" onClick={() => setFonte({ tipo: "gps" })} className="justify-self-start text-12 text-primary underline underline-offset-4">
+                Voltar a usar o GPS
+              </button>
+            )}
+          </div>
+        </details>
+      )}
+
       {ocupado && !r.rota && <ListaCarregando />}
 
       {r.status === "vazio" && (
@@ -156,6 +172,7 @@ export function RotaView({ ticketMedio }: { ticketMedio: number }) {
           raio={r.filtros.raio}
           min={r.filtros.minAvaliacoes}
           soAbertos={r.filtros.soAbertos}
+          precisao={fonte?.tipo === "gps" ? (gps.posicao?.precisao ?? null) : null}
           onAjuste={(f) => {
             r.setFiltros({ ...r.filtros, ...f });
           }}
@@ -332,7 +349,20 @@ function ListaCarregando() {
   );
 }
 
-function Vazio({ nicho, raio, min, soAbertos, onAjuste }: { nicho: string; raio: number; min: number; soAbertos: boolean; onAjuste: (f: Partial<{ raio: number; minAvaliacoes: number; soAbertos: boolean }>) => void }) {
+function Vazio({
+  nicho,
+  raio,
+  min,
+  soAbertos,
+  precisao,
+  onAjuste,
+}: {
+  nicho: string;
+  raio: number;
+  min: number;
+  soAbertos: boolean;
+  precisao: number | null;
+  onAjuste: (f: Partial<{ raio: number; minAvaliacoes: number; soAbertos: boolean }>) => void }) {
   const maior = RAIOS.find((x) => x > raio);
   return (
     <div className="surface grid gap-3 p-5">
@@ -340,6 +370,12 @@ function Vazio({ nicho, raio, min, soAbertos, onAjuste }: { nicho: string; raio:
         Nada {soAbertos ? "aberto " : ""}por aqui com “{nicho}” {min ? `e ${min}+ avaliações` : ""}.
       </p>
       <p className="text-13 text-muted-foreground">Aumente o raio ou tente outro nicho. Depois toque em Montar rota de novo.</p>
+      {precisao != null && precisao > 100 && (
+        <p className="text-13 text-muted-foreground">
+          Sua localização está imprecisa (cerca de {formatarDistancia(precisao)}), então a busca pode ter sido feita no lugar errado. No celular, ligue o GPS
+          (localização precisa) ou use “Digitar endereço”.
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         {maior && (
           <Button size="sm" onClick={() => onAjuste({ raio: maior })}>
@@ -362,8 +398,6 @@ function Vazio({ nicho, raio, min, soAbertos, onAjuste }: { nicho: string; raio:
 }
 
 function SemLocalizacao({ negada, onPermitir, onEndereco, onDemo }: { negada: boolean; onPermitir: () => void; onEndereco: (p: Ponto) => void; onDemo: () => void }) {
-  const [endereco, setEndereco] = React.useState("");
-  const [buscando, setBuscando] = React.useState(false);
   const [aberto, setAberto] = React.useState(negada);
   return (
     <div className="surface grid gap-4 p-5">
@@ -394,38 +428,44 @@ function SemLocalizacao({ negada, onPermitir, onEndereco, onDemo }: { negada: bo
           Ver demonstração
         </Button>
       </div>
-      {aberto && (
-        <form
-          className="flex gap-2"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setBuscando(true);
-            try {
-              const res = await fetch("/api/rota/endereco", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ endereco }) });
-              const j = (await res.json()) as { lat?: number; lng?: number; erro?: string };
-              if (!res.ok || j.lat == null || j.lng == null) throw new Error(j.erro ?? "Não achei esse endereço.");
-              onEndereco({ lat: j.lat, lng: j.lng });
-            } catch (err) {
-              toast.error((err as Error).message);
-            } finally {
-              setBuscando(false);
-            }
-          }}
-        >
-          <input
-            aria-label="Endereço de partida"
-            value={endereco}
-            onChange={(e) => setEndereco(e.target.value)}
-            placeholder="Rua Boa Morte, 100, Limeira"
-            className={cn(fieldClass, "flex-1")}
-            autoFocus
-          />
-          <Button type="submit" variant="primary" disabled={buscando || endereco.trim().length < 4}>
-            {buscando ? "Buscando…" : "Usar"}
-          </Button>
-        </form>
-      )}
+      {aberto && <FormEndereco onEndereco={onEndereco} />}
     </div>
   );
 }
 
+
+function FormEndereco({ onEndereco }: { onEndereco: (p: Ponto) => void }) {
+  const [endereco, setEndereco] = React.useState("");
+  const [buscando, setBuscando] = React.useState(false);
+  return (
+    <form
+      className="flex gap-2"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBuscando(true);
+        try {
+          const res = await fetch("/api/rota/endereco", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ endereco }) });
+          const j = (await res.json()) as { lat?: number; lng?: number; erro?: string };
+          if (!res.ok || j.lat == null || j.lng == null) throw new Error(j.erro ?? "Não achei esse endereço.");
+          onEndereco({ lat: j.lat, lng: j.lng });
+        } catch (err) {
+          toast.error((err as Error).message);
+        } finally {
+          setBuscando(false);
+        }
+      }}
+    >
+      <input
+        aria-label="Endereço de partida"
+        value={endereco}
+        onChange={(e) => setEndereco(e.target.value)}
+        placeholder="Rua Boa Morte, 100, Limeira"
+        className={cn(fieldClass, "flex-1")}
+        autoFocus
+      />
+      <Button type="submit" variant="primary" disabled={buscando || endereco.trim().length < 4}>
+        {buscando ? "Buscando…" : "Usar"}
+      </Button>
+    </form>
+  );
+}

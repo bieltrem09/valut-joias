@@ -51,6 +51,8 @@ export async function buscarEstabelecimentos(b: Busca): Promise<ResultadoBusca> 
   const lidos = brutos
     .map(estabelecimentoDoLugar)
     .filter((e): e is Estabelecimento => !!e && !vistos.has(e.id) && !!vistos.add(e.id));
+  // Google não devolveu nada (bloqueio momentâneo ou página mudou): é falha, não "nada por aqui".
+  if (!brutos.length) throw new Error("google vazio");
   const perto = lidos.filter((e) => distanciaM(b.posicao, e) <= b.raio);
   console.info(`[rota] busca "${b.nicho}" raio ${b.raio}: ${brutos.length} do Google, ${lidos.length} com posição, ${perto.length} no raio`);
   const estabelecimentos = ranquear(perto, { modo: b.modo, minAvaliacoes: b.minAvaliacoes, soAbertos: b.soAbertos, limite: 10 });
