@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { desc } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db, ready, schema as s, modoDemo } from "@/lib/db";
+import { ESQUEMA } from "@/lib/db/schema";
 import { todaySP } from "@/lib/dates";
 import { situacao } from "@/lib/assinaturas";
 import { formatBRL } from "@/lib/format";
@@ -15,7 +16,8 @@ export const dynamic = "force-dynamic";
 const ORDEM = { liberar: 0, aguardando: 1, atrasada: 2, "vence-logo": 3, "em-dia": 4, cancelada: 5 } as const;
 
 export default async function AssinaturasPage() {
-  if (modoDemo) notFound();
+  // Só no painel do dono do Basik7: nem na demonstração nem no painel de um assinante.
+  if (modoDemo || ESQUEMA) notFound();
   await ready();
   const hoje = todaySP();
   const todas = await db.select().from(s.assinaturas).orderBy(desc(s.assinaturas.id));

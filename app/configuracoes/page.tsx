@@ -4,6 +4,7 @@ import { usoDoMes } from "@/lib/google/uso";
 import { tomtomEnabled } from "@/lib/tomtom";
 import { usoVozDoMes, vozIaEnabled } from "@/lib/elevenlabs";
 import { bancoRemoto, modoDemo, persistente } from "@/lib/db";
+import { ESQUEMA } from "@/lib/db/schema";
 import { PageIntro } from "@/components/shell/page-intro";
 import { StatusDot } from "@/components/ui/chip";
 import { AppNoCelular } from "@/components/shell/instalar-app";
@@ -28,7 +29,7 @@ export default async function ConfiguracoesPage() {
     <div className="grid max-w-2xl gap-6 md:gap-8">
       <PageIntro eyebrow="Configurações">Tudo aqui vem das variáveis de ambiente. Mudou lá, publique de novo.</PageIntro>
       <AppNoCelular />
-      {!modoDemo && (
+      {!modoDemo && !ESQUEMA && (
         <Link href="/assinaturas" className="surface flex items-center gap-3 p-4 transition-colors hover-fine:bg-muted">
           <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-primary/10 text-primary">
             <BadgeDollarSign className="size-5" strokeWidth={1.75} />

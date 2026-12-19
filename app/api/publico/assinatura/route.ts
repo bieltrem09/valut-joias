@@ -8,7 +8,7 @@ const hash = (v: string) => createHash("sha256").update(v).digest();
 
 /** Recebe o pedido de assinatura vindo da demonstração. Só aceita quem manda o segredo combinado (ASSINATURA_TOKEN). */
 export async function POST(req: Request) {
-  const token = process.env.ASSINATURA_TOKEN;
+  const token = process.env.DB_SCHEMA ? undefined : process.env.ASSINATURA_TOKEN;
   const veio = req.headers.get("x-basik7-token") ?? "";
   if (!token || !timingSafeEqual(hash(token), hash(veio))) return NextResponse.json({ erro: "não autorizado" }, { status: 401 });
   const p = PedidoSchema.safeParse(await req.json().catch(() => null));

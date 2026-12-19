@@ -1,4 +1,12 @@
-import { pgTable, text, integer, boolean, doublePrecision, serial, primaryKey, index, uniqueIndex, customType, jsonb } from "drizzle-orm/pg-core";
+import { pgSchema, pgTable as pgTablePublico, text, integer, boolean, doublePrecision, serial, primaryKey, index, uniqueIndex, customType, jsonb } from "drizzle-orm/pg-core";
+
+/**
+ * Painel de cliente (assinante): DB_SCHEMA separa os dados dele num esquema próprio do mesmo Postgres.
+ * Sem DB_SCHEMA, as tabelas ficam no esquema padrão (public), como sempre foi.
+ */
+export const ESQUEMA = (process.env.DEMO_MODE === "1" ? "" : process.env.DB_SCHEMA?.trim().toLowerCase()) || "";
+if (ESQUEMA && !/^[a-z][a-z0-9_]{1,40}$/.test(ESQUEMA)) throw new Error("DB_SCHEMA inválido: use só letras minúsculas, números e _.");
+const pgTable = (ESQUEMA ? pgSchema(ESQUEMA).table : pgTablePublico) as typeof pgTablePublico;
 
 /** bytea ↔ Buffer (fotos guardadas no banco). */
 const bytea = customType<{ data: Buffer; driverData: Buffer | Uint8Array }>({

@@ -11,6 +11,7 @@ import { InstalarApp } from "@/components/shell/instalar-app";
 import { VigiaErros } from "@/components/shell/vigia-erros";
 import { Abertura } from "@/components/shell/abertura";
 import { modoDemo, persistente } from "@/lib/db";
+import { ESQUEMA } from "@/lib/db/schema";
 import { AREAS_BLOQUEADAS_DEMO } from "@/lib/bloqueio-demo";
 import Link from "next/link";
 import "./globals.css";
@@ -69,7 +70,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             Pular para o conteúdo
           </a>
           <div className="flex min-h-dvh">
-            <Sidebar nome={nome} email={email} bloqueados={modoDemo ? AREAS_BLOQUEADAS_DEMO : []} escondidos={modoDemo ? ["/assinaturas"] : []} />
+            <Sidebar nome={nome} email={email} bloqueados={modoDemo ? AREAS_BLOQUEADAS_DEMO : []} escondidos={modoDemo || ESQUEMA ? ["/assinaturas"] : []} />
             <div className="flex min-w-0 flex-1 flex-col">
               {modoDemo && (
                 <p role="status" className="bg-accent px-4 py-2 text-center text-12 text-accent-foreground md:px-8">

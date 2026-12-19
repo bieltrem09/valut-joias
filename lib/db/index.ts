@@ -7,6 +7,7 @@ import { attachDatabasePool } from "@vercel/functions";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import * as schema from "./schema";
+import { ESQUEMA } from "./schema";
 import { DDL } from "./ddl";
 import { modoDemo, semear } from "./demo";
 
@@ -54,13 +55,16 @@ function conectar(): Estado {
     // Atalho: o banco guarda a "impressão digital" do DDL já aplicado. Se for a mesma,
     // basta uma consulta em vez de rodar as dezenas de comandos a cada função que liga.
     const versao = createHash("sha256").update(DDL).digest("hex").slice(0, 16);
+    // Painel de cliente: tudo (tabelas, índices, versão) vai para o esquema dele.
+    const esq = ESQUEMA ? `"${ESQUEMA}".` : "";
+    const entrarNoEsquema = ESQUEMA ? `create schema if not exists "${ESQUEMA}";\nset local search_path to "${ESQUEMA}";\n` : "";
     const linhas = async (q: string) => (await pool.query(q)).rows;
     const ddl = async () => {
-      const ja = await linhas(`select 1 from versao_banco where hash = '${versao}'`).catch(() => []);
+      const ja = await linhas(`select 1 from ${esq}versao_banco where hash = '${versao}'`).catch(() => []);
       if (ja.length) return;
       try {
         await pool.query(
-          `set local lock_timeout = '5s';\nset local statement_timeout = '30s';\nselect pg_advisory_xact_lock(727274);\n${DDL}\n` +
+          `set local lock_timeout = '5s';\nset local statement_timeout = '30s';\nselect pg_advisory_xact_lock(727274);\n${entrarNoEsquema}${DDL}\n` +
             `create table if not exists versao_banco (hash text primary key);\n` +
             `insert into versao_banco (hash) values ('${versao}') on conflict do nothing;`,
         );
@@ -72,7 +76,7 @@ function conectar(): Estado {
         console.error("[banco] criação das tabelas falhou:", (e as Error).message, JSON.stringify(quem));
         // As tabelas de uma versão anterior já existem: o painel segue abrindo normalmente
         // e tenta atualizar de novo daqui a 5 minutos, em vez de travar as páginas.
-        const anterior = await linhas(`select 1 from versao_banco limit 1`).catch(() => []);
+        const anterior = await linhas(`select 1 from ${esq}versao_banco limit 1`).catch(() => []);
         if (!anterior.length) throw e;
         g.__tentarDdlEm = Date.now() + 5 * 60_000;
       }
@@ -96,7 +100,7 @@ function conectar(): Estado {
   return {
     db: pdb,
     ddl: async () => {
-      await client.exec(DDL);
+      await client.exec((ESQUEMA ? `create schema if not exists "${ESQUEMA}";\nset search_path to "${ESQUEMA}";\n` : "") + DDL);
       if (modoDemo) await semear(pdb);
     },
   };
