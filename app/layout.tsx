@@ -10,6 +10,7 @@ import { Aurora } from "@/components/shell/aurora";
 import { InstalarApp } from "@/components/shell/instalar-app";
 import { VigiaErros } from "@/components/shell/vigia-erros";
 import { Abertura } from "@/components/shell/abertura";
+import { ProtecaoTela } from "@/components/shell/protecao-tela";
 import { modoDemo, persistente } from "@/lib/db";
 import { ESQUEMA } from "@/lib/db/schema";
 import { AREAS_BLOQUEADAS_DEMO } from "@/lib/bloqueio-demo";
@@ -54,11 +55,14 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const collapsed = (await cookies()).get("sidebar")?.value === "collapsed";
   const { nome, email } = dono();
+  // Painéis de assinantes: marca d'água e bloqueios contra print/cópia.
+  const protegido = !modoDemo && (!!ESQUEMA || process.env.PROTECAO_TELA === "1");
 
   return (
     <html lang="pt-BR" suppressHydrationWarning className={`${instrument.variable} ${jetbrains.variable}`}>
       <body>
         <Abertura />
+        {protegido && <ProtecaoTela nome={nome} email={email} />}
         <Providers initialCollapsed={collapsed}>
           <Aurora />
           <InstalarApp />
