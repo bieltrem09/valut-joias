@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { Lock } from "lucide-react";
-import { NAV } from "./nav";
+import { NAV_CELULAR as NAV } from "./nav";
 import { BarraCarregando, useNavOtimista } from "./nav-otimista";
 import { NeonIcon, useBurst } from "./neon-icon";
 

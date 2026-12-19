@@ -45,8 +45,8 @@ function safeEqual(a: string, b: string) {
 }
 
 export const config = {
-  // /r/* é o link público das placas; /api/cron/* tem segredo próprio (CRON_SECRET).
+  // /r/* é o link público das placas; /api/cron/* e /api/publico/* têm segredo próprio.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon\\.svg|icon\\.png|apple-icon\\.png|manifest\\.webmanifest|sw\\.js|offline\\.html|app/|\\.well-known/|r/|api/cron/).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon\\.svg|icon\\.png|apple-icon\\.png|manifest\\.webmanifest|sw\\.js|offline\\.html|app/|\\.well-known/|r/|api/cron/|api/publico/).*)",
   ],
 };

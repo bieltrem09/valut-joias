@@ -3,10 +3,12 @@ import { googleEnabled, testarChave } from "@/lib/google/places";
 import { usoDoMes } from "@/lib/google/uso";
 import { tomtomEnabled } from "@/lib/tomtom";
 import { usoVozDoMes, vozIaEnabled } from "@/lib/elevenlabs";
-import { bancoRemoto, persistente } from "@/lib/db";
+import { bancoRemoto, modoDemo, persistente } from "@/lib/db";
 import { PageIntro } from "@/components/shell/page-intro";
 import { StatusDot } from "@/components/ui/chip";
 import { AppNoCelular } from "@/components/shell/instalar-app";
+import Link from "next/link";
+import { BadgeDollarSign, ChevronRight } from "lucide-react";
 
 export const metadata: Metadata = { title: "Configurações" };
 export const dynamic = "force-dynamic";
@@ -26,6 +28,18 @@ export default async function ConfiguracoesPage() {
     <div className="grid max-w-2xl gap-6 md:gap-8">
       <PageIntro eyebrow="Configurações">Tudo aqui vem das variáveis de ambiente. Mudou lá, publique de novo.</PageIntro>
       <AppNoCelular />
+      {!modoDemo && (
+        <Link href="/assinaturas" className="surface flex items-center gap-3 p-4 transition-colors hover-fine:bg-muted">
+          <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-primary/10 text-primary">
+            <BadgeDollarSign className="size-5" strokeWidth={1.75} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-15 font-semibold">Assinaturas do Basik7</span>
+            <span className="block text-13 text-muted-foreground">Pedidos que chegaram, quem pagou e qual painel liberar.</span>
+          </span>
+          <ChevronRight className="size-5 text-muted-foreground" strokeWidth={1.75} />
+        </Link>
+      )}
       <ul className="surface divide-y divide-border">
         <Item
           title="Banco de dados"

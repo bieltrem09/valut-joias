@@ -381,3 +381,27 @@ export const visitas = pgTable(
   (t) => [index("visitas_place_idx").on(t.placeId)],
 );
 export type Visita = typeof visitas.$inferSelect;
+
+/** Pedidos de assinatura do Basik7 que chegam pela demonstração: quem pediu, se pagou e até quando vale. */
+export const assinaturas = pgTable(
+  "assinaturas",
+  {
+    id: serial("id").primaryKey(),
+    nome: text("nome").notNull(),
+    whatsapp: text("whatsapp").notNull(),
+    email: text("email"),
+    negocio: text("negocio"),
+    forma: text("forma", { enum: ["pix", "cartao"] }).notNull().default("pix"),
+    valor: doublePrecision("valor").notNull(),
+    /** pendente = pediu e ainda não pagou; ativa = pagou e está no prazo; cancelada = desistiu ou parou de pagar. */
+    status: text("status", { enum: ["pendente", "ativa", "cancelada"] }).notNull().default("pendente"),
+    pagoEm: text("pago_em"),
+    venceEm: text("vence_em"),
+    /** Endereço do painel criado para o assinante (quando já foi liberado). */
+    painelUrl: text("painel_url"),
+    observacao: text("observacao"),
+    criadoEm: text("criado_em").notNull(),
+  },
+  (t) => [index("assinaturas_status_idx").on(t.status)],
+);
+export type Assinatura = typeof assinaturas.$inferSelect;

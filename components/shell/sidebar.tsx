@@ -17,7 +17,7 @@ import { useSidebar } from "./providers";
  * ≥1280: expandida (ou recolhida, se o dono escolheu). 768–1279: sempre ícones.
  * <768: some, e o BottomNav assume.
  */
-export function Sidebar({ nome, email, bloqueados = [] }: { nome: string | null; email: string | null; bloqueados?: readonly string[] }) {
+export function Sidebar({ nome, email, bloqueados = [], escondidos = [] }: { nome: string | null; email: string | null; bloqueados?: readonly string[]; escondidos?: readonly string[] }) {
   const { collapsed } = useSidebar();
   // "wide" = rótulos visíveis. Abaixo de xl, CSS força ícones.
   const wide = !collapsed;
@@ -47,7 +47,7 @@ export function Sidebar({ nome, email, bloqueados = [] }: { nome: string | null;
 
       <nav className="mt-4 flex flex-col gap-1 px-3">
         <Suspense fallback={null}>
-          <NavLinks bloqueados={bloqueados} />
+          <NavLinks bloqueados={bloqueados} escondidos={escondidos} />
         </Suspense>
       </nav>
 
@@ -74,7 +74,7 @@ export function Sidebar({ nome, email, bloqueados = [] }: { nome: string | null;
   );
 }
 
-function NavLinks({ bloqueados }: { bloqueados: readonly string[] }) {
+function NavLinks({ bloqueados, escondidos }: { bloqueados: readonly string[]; escondidos: readonly string[] }) {
   const sp = useSearchParams();
   const { ativo: active, carregando, marcar, adiantar } = useNavOtimista();
   const { bursts, fire } = useBurst();
@@ -84,7 +84,7 @@ function NavLinks({ bloqueados }: { bloqueados: readonly string[] }) {
   return (
     <>
       <BarraCarregando ativa={carregando} />
-      {NAV.map((item) => {
+      {NAV.filter((item) => !escondidos.includes(item.href)).map((item) => {
         const isActive = active?.href === item.href;
         const Icon = item.icon;
         const href = item.period ? `${item.href}${periodQs}` : item.href;

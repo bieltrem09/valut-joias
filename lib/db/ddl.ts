@@ -250,4 +250,20 @@ create table if not exists visitas (
   criada_em text not null
 );
 create index if not exists visitas_place_idx on visitas(place_id);
+create table if not exists assinaturas (
+  id serial primary key,
+  nome text not null,
+  whatsapp text not null,
+  email text,
+  negocio text,
+  forma text not null default 'pix',
+  valor double precision not null,
+  status text not null default 'pendente',
+  pago_em text,
+  vence_em text,
+  painel_url text,
+  observacao text,
+  criado_em text not null
+);
+create index if not exists assinaturas_status_idx on assinaturas(status);
 `;

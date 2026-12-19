@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import { ArrowRight, Copy, CreditCard, MessageCircle, QrCode } from "lucide-react";
-import { gerarPixAssinatura } from "@/app/assinar/actions";
+import { ArrowRight, CheckCircle2, Copy, CreditCard, MessageCircle, QrCode } from "lucide-react";
+import { gerarPixAssinatura, registrarPedido } from "@/app/assinar/actions";
 import { Field, Input } from "@/components/ui/input";
 import { formatBRL } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -15,12 +15,25 @@ export function Checkout({ preco, temPix, linkCartao, whatsapp }: { preco: numbe
   const [nome, setNome] = React.useState("");
   const [celular, setCelular] = React.useState("");
   const [negocio, setNegocio] = React.useState("");
+  const [email, setEmail] = React.useState("");
+  const [pedidoId, setPedidoId] = React.useState<number | null>(null);
+  const [pedido, setPedido] = React.useState<{ id: number | null; link: string | null } | null>(null);
   const [pix, setPix] = React.useState<{ codigo: string; qr: string } | null>(null);
   const [gerando, start] = React.useTransition();
 
-  const mensagem = (extra: string) =>
-    `Oi! Quero assinar o Basik7. ${extra}\nNome: ${nome || "-"}\nWhatsApp: ${celular || "-"}${negocio ? `\nNegócio: ${negocio}` : ""}`;
-  const zap = (extra: string) => (whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(mensagem(extra))}` : null);
+  const mensagem = (extra: string, id?: number | null) =>
+    `Oi! Quero assinar o Basik7${id ? ` (pedido #${id})` : ""}. ${extra}\nNome: ${nome || "-"}\nWhatsApp: ${celular || "-"}${email ? `\nE-mail: ${email}` : ""}${negocio ? `\nNegócio: ${negocio}` : ""}\nPlano: ${formatBRL(preco)}/mês`;
+  const zap = (extra: string, id?: number | null) => (whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(mensagem(extra, id))}` : null);
+
+  /** Registra o pedido (para aparecer na lista de assinaturas) e segue para o WhatsApp com o número dele. */
+  const pedirNoWhats = (extra: string) =>
+    start(async () => {
+      const r = await registrarPedido({ nome, whatsapp: celular, email, negocio, forma });
+      if (!r.ok) return void toast.error(r.error);
+      const link = zap(extra, r.id);
+      setPedido({ id: r.id, link });
+      if (link) window.location.href = link;
+    });
 
   return (
     <section aria-labelledby="pagar" className="surface grid content-start gap-6 p-6 md:p-8">
@@ -63,13 +76,16 @@ export function Checkout({ preco, temPix, linkCartao, whatsapp }: { preco: numbe
           <Input id="ck-nome" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" placeholder="Seu nome" />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Celular com DDD" htmlFor="ck-cel">
+          <Field label="WhatsApp com DDD" htmlFor="ck-cel">
             <Input id="ck-cel" type="tel" inputMode="tel" value={celular} onChange={(e) => setCelular(e.target.value)} autoComplete="tel" placeholder="(19) 99999-9999" />
           </Field>
-          <Field label="Nome do seu negócio (opcional)" htmlFor="ck-neg">
-            <Input id="ck-neg" value={negocio} onChange={(e) => setNegocio(e.target.value)} placeholder="Placas Fulano" />
+          <Field label="E-mail (opcional)" htmlFor="ck-email">
+            <Input id="ck-email" type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="voce@email.com" />
           </Field>
         </div>
+        <Field label="Nome do seu negócio (opcional)" htmlFor="ck-neg">
+          <Input id="ck-neg" value={negocio} onChange={(e) => setNegocio(e.target.value)} placeholder="Placas Fulano" />
+        </Field>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
@@ -111,8 +127,8 @@ export function Checkout({ preco, temPix, linkCartao, whatsapp }: { preco: numbe
               </div>
             </div>
             <p className="break-all rounded-[10px] bg-background p-2.5 font-mono text-11 text-muted-foreground select-all">{pix.codigo}</p>
-            {zap("Já paguei o Pix, segue o comprovante.") && (
-              <a href={zap("Já paguei o Pix, segue o comprovante.")!} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-control text-14 font-medium text-profit ring-1 ring-border hover-fine:bg-muted">
+            {zap("Já paguei o Pix, segue o comprovante.", pedidoId) && (
+              <a href={zap("Já paguei o Pix, segue o comprovante.", pedidoId)!} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-control text-14 font-medium text-profit ring-1 ring-border hover-fine:bg-muted">
                 <MessageCircle className="size-4" strokeWidth={1.75} /> Já paguei: enviar comprovante
               </a>
             )}
@@ -123,14 +139,12 @@ export function Checkout({ preco, temPix, linkCartao, whatsapp }: { preco: numbe
             disabled={gerando}
             onClick={() =>
               start(async () => {
-                if (!temPix) {
-                  const link = zap("Quero pagar por Pix.");
-                  if (link) window.open(link, "_blank", "noopener");
-                  else toast.error("O Pix ainda não foi configurado.");
-                  return;
-                }
+                if (!temPix) return pedirNoWhats("Quero pagar por Pix.");
+                const ped = await registrarPedido({ nome, whatsapp: celular, email, negocio, forma });
+                if (!ped.ok) return void toast.error(ped.error);
                 const r = await gerarPixAssinatura({ nome, negocio });
                 if (!r.ok) return void toast.error(r.error);
+                setPedidoId(ped.id);
                 setPix({ codigo: r.codigo, qr: r.qr });
               })
             }
@@ -145,12 +159,30 @@ export function Checkout({ preco, temPix, linkCartao, whatsapp }: { preco: numbe
           href={linkCartao ?? zap("Quero pagar no cartão.") ?? "#"}
           target="_blank"
           rel="noreferrer"
+          onClick={(e) => {
+            if (linkCartao || !whatsapp) return;
+            e.preventDefault();
+            pedirNoWhats("Quero pagar no cartão.");
+          }}
           aria-disabled={!linkCartao && !whatsapp}
           className="flex h-12 items-center justify-between rounded-control bg-foreground px-5 text-15 font-semibold text-background transition-transform duration-150 active:scale-[0.99] aria-disabled:pointer-events-none aria-disabled:opacity-50"
         >
           {linkCartao ? "Pagar com cartão" : "Pedir o link do cartão no WhatsApp"}
           <ArrowRight className="size-5" strokeWidth={2} />
         </a>
+      )}
+      {pedido && (
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-card bg-profit-soft p-4">
+          <CheckCircle2 className="size-5 shrink-0 text-profit" strokeWidth={1.75} />
+          <p className="min-w-0 flex-1 text-14">
+            <span className="font-semibold">{pedido.id ? `Pedido #${pedido.id} enviado.` : "Pedido enviado."}</span> Termine a conversa no WhatsApp para receber o Pix e liberar seu painel.
+          </p>
+          {pedido.link && (
+            <a href={pedido.link} className="text-14 font-medium text-profit underline-offset-4 hover-fine:underline">
+              Abrir WhatsApp
+            </a>
+          )}
+        </div>
       )}
       <p className="text-12 text-muted-foreground">Seus dados servem só para identificar o seu pagamento. Não pedimos dados do cartão aqui.</p>
     </section>
