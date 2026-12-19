@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
+import { Lock } from "lucide-react";
 import { NAV } from "./nav";
 import { BarraCarregando, useNavOtimista } from "./nav-otimista";
 import { NeonIcon, useBurst } from "./neon-icon";
 
-export function BottomNav() {
+export function BottomNav({ bloqueados = [] }: { bloqueados?: readonly string[] }) {
   const { ativo: active, carregando, marcar, adiantar } = useNavOtimista();
   const { bursts, fire } = useBurst();
   return (
@@ -44,7 +45,10 @@ export function BottomNav() {
                     />
                   )}
                   <NeonIcon icon={Icon} active={isActive} burst={bursts[item.href] ?? 0} size={20} />
-                  {item.short}
+                  <span className="flex items-center gap-0.5">
+                    {item.short}
+                    {bloqueados.includes(item.href) && <Lock aria-label="só para assinantes" className="size-2.5" strokeWidth={2} />}
+                  </span>
                 </Link>
               </li>
             );

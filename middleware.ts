@@ -1,10 +1,23 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { apiBloqueada, areaBloqueada } from "@/lib/bloqueio-demo";
 
 /**
  * Proteção mínima sem tela de login: HTTP Basic Auth.
  * Sem PANEL_USER/PANEL_PASS no .env, deixa passar (dev).
  */
 export function middleware(req: NextRequest) {
+  // Demonstração: Prospecção, Rota e Mentora ficam só para assinantes.
+  if (process.env.DEMO_MODE === "1") {
+    const path = req.nextUrl.pathname;
+    if (apiBloqueada(path)) return NextResponse.json({ erro: "Disponível só para assinantes." }, { status: 403 });
+    const area = areaBloqueada(path);
+    if (area) {
+      const url = req.nextUrl.clone();
+      url.pathname = "/assinantes";
+      url.search = `?area=${area.slice(1)}`;
+      return NextResponse.rewrite(url);
+    }
+  }
   const user = process.env.PANEL_USER;
   const pass = process.env.PANEL_PASS;
   if (!user || !pass) return NextResponse.next();

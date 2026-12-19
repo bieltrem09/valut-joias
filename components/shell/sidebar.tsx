@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { motion } from "motion/react";
-import { Settings2 } from "lucide-react";
+import { Lock, Settings2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NAV } from "./nav";
 import { BarraCarregando, useNavOtimista } from "./nav-otimista";
@@ -17,7 +17,7 @@ import { useSidebar } from "./providers";
  * ≥1280: expandida (ou recolhida, se o dono escolheu). 768–1279: sempre ícones.
  * <768: some, e o BottomNav assume.
  */
-export function Sidebar({ nome, email }: { nome: string | null; email: string | null }) {
+export function Sidebar({ nome, email, bloqueados = [] }: { nome: string | null; email: string | null; bloqueados?: readonly string[] }) {
   const { collapsed } = useSidebar();
   // "wide" = rótulos visíveis. Abaixo de xl, CSS força ícones.
   const wide = !collapsed;
@@ -47,7 +47,7 @@ export function Sidebar({ nome, email }: { nome: string | null; email: string | 
 
       <nav className="mt-4 flex flex-col gap-1 px-3">
         <Suspense fallback={null}>
-          <NavLinks />
+          <NavLinks bloqueados={bloqueados} />
         </Suspense>
       </nav>
 
@@ -74,7 +74,7 @@ export function Sidebar({ nome, email }: { nome: string | null; email: string | 
   );
 }
 
-function NavLinks() {
+function NavLinks({ bloqueados }: { bloqueados: readonly string[] }) {
   const sp = useSearchParams();
   const { ativo: active, carregando, marcar, adiantar } = useNavOtimista();
   const { bursts, fire } = useBurst();
@@ -116,6 +116,9 @@ function NavLinks() {
             )}
             <NeonIcon icon={Icon} active={isActive} burst={bursts[item.href] ?? 0} size={18} />
             <span className="relative hidden truncate group-data-[wide=true]/sb:xl:inline">{item.label}</span>
+            {bloqueados.includes(item.href) && (
+              <Lock aria-label="só para assinantes" className="relative ml-auto hidden size-3.5 text-sidebar-muted group-data-[wide=true]/sb:xl:block" strokeWidth={1.75} />
+            )}
           </Link>
         );
       })}
