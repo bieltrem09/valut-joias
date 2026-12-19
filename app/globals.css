@@ -942,11 +942,25 @@ html[data-abertura="1"] body {
   color: var(--foreground);
   border-color: var(--border);
 }
+/* Mapa de ruas sem cor de propaganda: claro dessaturado; escuro invertido em tons de azul-marinho. */
+.rota-tiles {
+  filter: saturate(0.25) contrast(0.95) brightness(1.03);
+}
+.rota-tiles-escuro {
+  filter: invert(1) hue-rotate(200deg) saturate(0.35) brightness(0.85) contrast(0.9);
+}
 .rota-contorno {
   stroke: oklch(1 0 0 / 0.92);
   fill: none;
 }
-.dark .rota-contorno {
+.dark /* Mapa de ruas sem cor de propaganda: claro dessaturado; escuro invertido em tons de azul-marinho. */
+.rota-tiles {
+  filter: saturate(0.25) contrast(0.95) brightness(1.03);
+}
+.rota-tiles-escuro {
+  filter: invert(1) hue-rotate(200deg) saturate(0.35) brightness(0.85) contrast(0.9);
+}
+.rota-contorno {
   stroke: oklch(0.2 0.03 287 / 0.9);
 }
 .rota-linha {

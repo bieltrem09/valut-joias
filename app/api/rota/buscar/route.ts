@@ -23,3 +23,23 @@ export async function POST(req: Request) {
     return Response.json({ erro: "A busca do Google não respondeu agora. Tente de novo em instantes." }, { status: 502 });
   }
 }
+
+/** O mesmo, por endereço (para conferir a busca no navegador): ?nicho=&lat=&lng=&raio= */
+export async function GET(req: Request) {
+  const q = new URL(req.url).searchParams;
+  const b = BuscaSchema.safeParse({
+    nicho: q.get("nicho") ?? "",
+    posicao: { lat: Number(q.get("lat")), lng: Number(q.get("lng")) },
+    raio: Number(q.get("raio") ?? 1000),
+    modo: q.get("modo") ?? "melhorar",
+    minAvaliacoes: Number(q.get("min") ?? 0),
+    soAbertos: q.get("abertos") === "1",
+  });
+  if (!b.success) return Response.json({ erro: "Busca inválida." }, { status: 400 });
+  try {
+    return Response.json(await buscarEstabelecimentos(b.data));
+  } catch (e) {
+    console.error("[rota] busca falhou:", e);
+    return Response.json({ erro: "A busca do Google não respondeu agora." }, { status: 502 });
+  }
+}

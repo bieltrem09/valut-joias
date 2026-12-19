@@ -24,10 +24,8 @@ type Props = {
   folga: { esquerda: number; baixo: number };
 };
 
-const TILES = {
-  claro: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-  escuro: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-};
+/** Mapa aberto do OpenStreetMap (sem chave). O tom neutro e o modo escuro vêm de filtro CSS (globals.css). */
+const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
 /** Índice do ponto da linha mais perto de p. */
 function maisPerto(linha: Ponto[], p: Ponto) {
@@ -83,10 +81,10 @@ export default function MapaRota(p: Props) {
     const m = mapa.current;
     if (!m) return;
     tiles.current?.remove();
-    tiles.current = L.tileLayer(resolvedTheme === "light" ? TILES.claro : TILES.escuro, {
-      maxZoom: 20,
-      subdomains: "abcd",
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>',
+    tiles.current = L.tileLayer(TILES, {
+      maxZoom: 19,
+      className: resolvedTheme === "light" ? "rota-tiles" : "rota-tiles rota-tiles-escuro",
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(m);
   }, [resolvedTheme]);
 
