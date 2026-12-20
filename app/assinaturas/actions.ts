@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db, ready, schema as s, modoDemo } from "@/lib/db";
 import { addDays, todaySP } from "@/lib/dates";
+import { DIAS_GRATIS } from "@/lib/plano";
 
 type Result = { ok: true } | { ok: false; error: string };
 
@@ -17,6 +18,11 @@ async function atualizar(id: number, valores: Partial<typeof s.assinaturas.$infe
   await db.update(s.assinaturas).set(valores).where(eq(s.assinaturas.id, id));
   revalidatePath("/assinaturas");
   return { ok: true };
+}
+
+/** Começa o teste grátis: vale DIAS_GRATIS dias a partir de hoje. */
+export async function iniciarTeste(id: number) {
+  return atualizar(id, { status: "teste", venceEm: addDays(todaySP(), DIAS_GRATIS) });
 }
 
 /** Pagamento recebido: vale 30 dias a partir de hoje. */

@@ -13,7 +13,7 @@ import { AssinaturasView } from "@/components/assinaturas/assinaturas-view";
 export const metadata: Metadata = { title: "Assinaturas" };
 export const dynamic = "force-dynamic";
 
-const ORDEM = { liberar: 0, aguardando: 1, atrasada: 2, "vence-logo": 3, "em-dia": 4, cancelada: 5 } as const;
+const ORDEM = { "liberar-teste": 0, liberar: 1, aguardando: 2, "teste-acabou": 3, atrasada: 4, "teste-acaba": 5, "vence-logo": 6, "em-teste": 7, "em-dia": 8, cancelada: 9 } as const;
 
 export default async function AssinaturasPage() {
   // Só no painel do dono do Basik7: nem na demonstração nem no painel de um assinante.
@@ -23,11 +23,12 @@ export default async function AssinaturasPage() {
   const todas = await db.select().from(s.assinaturas).orderBy(desc(s.assinaturas.id));
   const lista = todas.map((a) => ({ a, sit: situacao(a, hoje) })).sort((x, y) => ORDEM[x.sit] - ORDEM[y.sit]);
   const conta = (...sits: (keyof typeof ORDEM)[]) => lista.filter((x) => sits.includes(x.sit)).length;
-  const receita = lista.filter((x) => x.sit !== "cancelada" && x.sit !== "aguardando" && x.sit !== "atrasada").reduce((t, x) => t + x.a.valor, 0);
+  const receita = lista.filter((x) => x.a.status === "ativa" && x.sit !== "atrasada").reduce((t, x) => t + x.a.valor, 0);
   const whats = configAssinatura().whatsapp;
 
   const cards = [
-    { rotulo: "Aguardando pagamento", valor: String(conta("aguardando")) },
+    { rotulo: "Novos pedidos", valor: String(conta("aguardando")) },
+    { rotulo: "Em teste grátis", valor: String(conta("liberar-teste", "em-teste", "teste-acaba", "teste-acabou")) },
     { rotulo: "Pagos para liberar", valor: String(conta("liberar")) },
     { rotulo: "Ativas", valor: String(conta("em-dia", "vence-logo", "liberar")) },
     { rotulo: "Vencem logo ou atrasadas", valor: String(conta("vence-logo", "atrasada")) },
@@ -36,10 +37,10 @@ export default async function AssinaturasPage() {
 
   return (
     <div className="grid max-w-3xl gap-6 md:gap-8">
-      <PageIntro eyebrow="Assinaturas">Quem pediu o Basik7, quem já pagou e qual painel liberar.</PageIntro>
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        {cards.map((c, i) => (
-          <li key={c.rotulo} className={`surface grid content-between gap-2 p-4 ${i === cards.length - 1 ? "col-span-2 md:col-span-1" : ""}`}>
+      <PageIntro eyebrow="Assinaturas">Quem pediu o Basik7, quem está no teste grátis, quem já pagou e qual painel liberar.</PageIntro>
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        {cards.map((c) => (
+          <li key={c.rotulo} className="surface grid content-between gap-2 p-4">
             <p className="text-12 leading-snug text-muted-foreground">{c.rotulo}</p>
             <p className="font-mono text-22 font-medium tracking-[-0.02em] tabular">{c.valor}</p>
           </li>

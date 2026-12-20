@@ -401,8 +401,8 @@ export const assinaturas = pgTable(
     negocio: text("negocio"),
     forma: text("forma", { enum: ["pix", "cartao"] }).notNull().default("pix"),
     valor: doublePrecision("valor").notNull(),
-    /** pendente = pediu e ainda não pagou; ativa = pagou e está no prazo; cancelada = desistiu ou parou de pagar. */
-    status: text("status", { enum: ["pendente", "ativa", "cancelada"] }).notNull().default("pendente"),
+    /** pendente = pediu; teste = nos dias grátis (vence_em = fim do teste); ativa = pagou e está no prazo; cancelada = desistiu ou parou de pagar. */
+    status: text("status", { enum: ["pendente", "teste", "ativa", "cancelada"] }).notNull().default("pendente"),
     pagoEm: text("pago_em"),
     venceEm: text("vence_em"),
     /** Endereço do painel criado para o assinante (quando já foi liberado). */

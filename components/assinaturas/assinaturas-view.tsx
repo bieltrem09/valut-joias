@@ -2,10 +2,11 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import { Check, ExternalLink, Mail, MessageCircle, RotateCw, X } from "lucide-react";
+import { Check, ExternalLink, Gift, Mail, MessageCircle, RotateCw, X } from "lucide-react";
 import type { Assinatura } from "@/lib/db/schema";
 import { diasAte, linkWhats, mensagens, ROTULO, situacao, type Situacao } from "@/lib/assinaturas";
-import { cancelar, marcarPago, reativar, renovar, salvarPainel } from "@/app/assinaturas/actions";
+import { cancelar, iniciarTeste, marcarPago, reativar, renovar, salvarPainel } from "@/app/assinaturas/actions";
+import { DIAS_GRATIS } from "@/lib/plano";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Field, Input } from "@/components/ui/input";
@@ -14,6 +15,10 @@ import { cn } from "@/lib/utils";
 
 const TOM: Record<Situacao, "pending" | "brand" | "profit" | "cost" | "neutral"> = {
   aguardando: "pending",
+  "liberar-teste": "brand",
+  "em-teste": "brand",
+  "teste-acaba": "pending",
+  "teste-acabou": "cost",
   liberar: "brand",
   "em-dia": "profit",
   "vence-logo": "pending",
@@ -30,7 +35,17 @@ function telefone(d: string) {
 function proximoPasso(a: Assinatura, sit: Situacao, hoje: string) {
   switch (sit) {
     case "aguardando":
-      return "Mande o Pix no WhatsApp. Quando o comprovante chegar, toque em “Recebi o pagamento”.";
+      return `Crie o painel dele e toque em “Liberar ${DIAS_GRATIS} dias grátis”. Se ele preferir pagar já, mande o Pix.`;
+    case "liberar-teste":
+      return "Teste começou. Cole o endereço do painel e mande o acesso no WhatsApp.";
+    case "em-teste":
+      return `No teste grátis até ${dataBR(a.venceEm!)}. Perto do fim, mande o Pix para ele continuar.`;
+    case "teste-acaba": {
+      const d = diasAte(a.venceEm!, hoje);
+      return d === 0 ? "O teste grátis termina hoje. Mande o Pix para ele continuar." : `O teste grátis termina em ${d} dia${d > 1 ? "s" : ""} (${dataBR(a.venceEm!)}). Mande o Pix.`;
+    }
+    case "teste-acabou":
+      return `O teste grátis terminou em ${dataBR(a.venceEm!)}. Cobre o primeiro mês ou cancele o acesso.`;
     case "liberar":
       return "Pago. Crie o acesso com os dados acima, cole o endereço do painel e avise no WhatsApp.";
     case "em-dia":
@@ -90,8 +105,9 @@ function Cartao({ a, sit, hoje }: { a: Assinatura; sit: Situacao; hoje: string }
   const [obs, setObs] = React.useState(a.observacao ?? "");
   // Assim que o pagamento é marcado, já abre o campo para colar o painel liberado.
   React.useEffect(() => {
-    if (sit === "liberar") setEditando(true);
+    if (sit === "liberar" || sit === "liberar-teste") setEditando(true);
   }, [sit]);
+  const comPainel = a.status === "ativa" || a.status === "teste";
 
   const rodar = (fn: () => Promise<{ ok: boolean; error?: string }>, ok: string) =>
     start(async () => {
@@ -153,7 +169,7 @@ function Cartao({ a, sit, hoje }: { a: Assinatura; sit: Situacao; hoje: string }
 
       <p className="text-13 text-foreground">{proximoPasso(a, sit, hoje)}</p>
 
-      {editando && sit !== "cancelada" && a.status === "ativa" && (
+      {editando && sit !== "cancelada" && comPainel && (
         <form
           className="grid gap-3 rounded-card p-3 ring-1 ring-border"
           onSubmit={(e) => {
@@ -172,7 +188,7 @@ function Cartao({ a, sit, hoje }: { a: Assinatura; sit: Situacao; hoje: string }
             <Button type="submit" size="sm" variant="primary" disabled={pendente}>
               Salvar
             </Button>
-            {sit !== "liberar" && (
+            {sit !== "liberar" && sit !== "liberar-teste" && (
               <Button type="button" size="sm" variant="ghost" onClick={() => setEditando(false)}>
                 Fechar
               </Button>
@@ -184,8 +200,20 @@ function Cartao({ a, sit, hoje }: { a: Assinatura; sit: Situacao; hoje: string }
       <div className="flex flex-wrap gap-2">
         {sit === "aguardando" && (
           <>
-            {zap(mensagens.pix(a), "Mandar Pix no WhatsApp", true)}
+            <Button size="sm" variant="primary" disabled={pendente} onClick={() => rodar(() => iniciarTeste(a.id), `${DIAS_GRATIS} dias grátis liberados. Agora cole o painel.`)}>
+              <Gift /> Liberar {DIAS_GRATIS} dias grátis
+            </Button>
+            {zap(mensagens.pix(a), "Mandar Pix no WhatsApp")}
             <Button size="sm" disabled={pendente} onClick={() => rodar(() => marcarPago(a.id), "Pagamento registrado. Agora libere o painel.")}>
+              <Check /> Recebi o pagamento
+            </Button>
+          </>
+        )}
+        {a.status === "teste" && a.painelUrl && zap(mensagens.teste(a), "Mandar acesso do teste", sit === "em-teste")}
+        {(sit === "em-teste" || sit === "teste-acaba" || sit === "teste-acabou") && (
+          <>
+            {zap(mensagens.fimTeste(a, hoje), "Mandar Pix do 1º mês", sit !== "em-teste")}
+            <Button size="sm" disabled={pendente} onClick={() => rodar(() => marcarPago(a.id), "Pagamento registrado: 30 dias a partir de hoje.")}>
               <Check /> Recebi o pagamento
             </Button>
           </>
@@ -199,7 +227,7 @@ function Cartao({ a, sit, hoje }: { a: Assinatura; sit: Situacao; hoje: string }
           </>
         )}
         {a.status === "ativa" && a.painelUrl && zap(mensagens.liberado(a), "Mandar acesso")}
-        {a.status === "ativa" && !editando && (
+        {comPainel && !editando && (
           <Button size="sm" variant="ghost" onClick={() => setEditando(true)}>
             {a.painelUrl ? "Editar painel" : "Colar painel"}
           </Button>
