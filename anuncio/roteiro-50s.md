@@ -1,6 +1,7 @@
 # Anúncio Basik7 — 50 s (Reels/Stories, 1080×1920)
 
-Arquivo: `basik7-anuncio-50s.mp4`. Narração masculina em português (modelo aberto Kokoro, voz `pm_alex`),
+Arquivos: `basik7-anuncio-50s-elevenlabs.mp4` (voz ElevenLabs "Brian", modelo multilíngue v2, acelerada 1,14×)
+e `basik7-anuncio-50s.mp4` (voz aberta Kokoro `pm_alex`).
 trilha a 120 BPM com graves nas viradas. Fonte em `fonte-50s/`.
 
 | Tempo | Narração | Na tela |
@@ -12,5 +13,6 @@ trilha a 120 BPM com graves nas viradas. Fonte em `fonte-50s/`.
 | 25–40,2 s | E se você vende essas placas, o Basik7 é o seu painel completo. Vendas e lucro do dia. Cada cliente e quantas avaliações a placa trouxe. Controle de estoque, fornecedores e despesas. E uma rota com os dez melhores comércios perto de você, pra visitar hoje. | Fundo roxo com os ícones neon (casa, pessoa, engrenagem, lupa) e as telas do app |
 | 40,5–50 s | Tudo isso, por apenas vinte e sete reais por mês. Veja a demonstração, e assine pelo WhatsApp. Basik7. Sua venda de placas, no automático. | R$ 27/mês, botões, logo e basik7-demo.vercel.app |
 
-Para trocar a voz por ElevenLabs depois: gerar cada frase da tabela, montar `voz.wav` com os mesmos
-tempos de `fonte-50s/cues.json` e rodar a mistura de novo.
+Voz ElevenLabs: `fonte-50s/voz-elevenlabs.py <arquivo-da-chave> <voice_id> <nome>` gera o MP3 e os tempos de cada frase;
+a conta gratuita só aceita as vozes próprias do ElevenLabs (as brasileiras da biblioteca pedem plano pago).
+Os tempos usados no vídeo estão em `fonte-50s/cues-brian.json`.

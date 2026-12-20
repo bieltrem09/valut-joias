@@ -1,6 +1,6 @@
 import numpy as np, wave, json
 SR=48000; DUR=50.0; N=int(SR*DUR)
-C=json.load(open("../tts/cues.json"))
+C=json.load(open("cues-brian.json"))
 L=np.zeros(N); R=np.zeros(N); rng=np.random.default_rng(11)
 def add(sig,t,pan=0.0,g=1.0):
     i=int(t*SR)
