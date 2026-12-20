@@ -88,9 +88,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {!persistente && !modoDemo && (
                 <p role="status" className="bg-pending-soft px-4 py-2 text-center text-12 text-foreground md:px-8">
                   Banco temporário: o que você cadastrar pode sumir.{" "}
-                  <Link href="/configuracoes" className="font-medium underline underline-offset-4">
-                    Ver como guardar de verdade
-                  </Link>
+                  {!ESQUEMA && (
+                    <Link href="/configuracoes" className="font-medium underline underline-offset-4">
+                      Ver como guardar de verdade
+                    </Link>
+                  )}
                 </p>
               )}
               <Suspense fallback={<div className="h-16" />}>
