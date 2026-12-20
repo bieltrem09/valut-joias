@@ -15,8 +15,10 @@ export const metadata: Metadata = { title: "Configurações" };
 export const dynamic = "force-dynamic";
 
 export default async function ConfiguracoesPage() {
-  // Detalhes técnicos (banco, chaves, senha) só no painel do dono: nunca na demonstração nem no painel de um assinante.
-  const tecnico = !modoDemo && !ESQUEMA;
+  // Detalhes técnicos (banco, chaves, senha) ficam escondidos em todos os painéis.
+  // Só aparecem se o dono criar MOSTRAR_TECNICO=1 na Vercel.
+  const tecnico = !modoDemo && !ESQUEMA && process.env.MOSTRAR_TECNICO === "1";
+  const dono = !modoDemo && !ESQUEMA;
   // Com a chave colada, testa de verdade: chave presente não quer dizer chave aceita.
   const teste = tecnico && googleEnabled() ? await testarChave() : null;
   const google = !!teste?.ok;
@@ -33,7 +35,7 @@ export default async function ConfiguracoesPage() {
         {tecnico ? "Tudo aqui vem das variáveis de ambiente. Mudou lá, publique de novo." : "Instale o Basik7 no celular para abrir como aplicativo."}
       </PageIntro>
       <AppNoCelular />
-      {tecnico && (
+      {dono && (
         <Link href="/assinaturas" className="surface flex items-center gap-3 p-4 transition-colors hover-fine:bg-muted">
           <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-primary/10 text-primary">
             <BadgeDollarSign className="size-5" strokeWidth={1.75} />

@@ -33,7 +33,7 @@ Documentos pessoais do cliente (RG, CPF etc.) **não** vão para o repositório 
 4. Conferir com `filter_project_envs` que `POSTGRES_URL` apareceu. Publicar no projeto novo
    (último commit da branch). Esperar READY.
 5. Testar: `web_fetch_vercel_url` em `<url>/clientes` deve ter o nome do cliente e `protecao-marca`,
-   e **não** pode ter "Banco temporário" (sinal de banco desligado). Painéis de assinante não mostram
+   e **não** pode ter "Banco temporário" (sinal de banco desligado). Nenhum painel mostra (só com `MOSTRAR_TECNICO=1`)
    detalhes técnicos em Configurações (banco, chaves, senha). Ver `get_runtime_errors`.
 6. Avisar o dono: link pronto; mandar acesso em **Assinaturas → pedido #N → colar link →
    Mandar acesso**. Senha do link: o dono cria `PANEL_USER`/`PANEL_PASS` no projeto (nunca
