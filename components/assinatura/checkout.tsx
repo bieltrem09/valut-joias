@@ -6,6 +6,7 @@ import { ArrowRight, CheckCircle2, Copy, CreditCard, MessageCircle, QrCode } fro
 import { gerarPixAssinatura, registrarPedido } from "@/app/assinar/actions";
 import { Field, Input } from "@/components/ui/input";
 import { formatBRL } from "@/lib/format";
+import { DIAS_GRATIS } from "@/lib/plano";
 import { cn } from "@/lib/utils";
 
 type Forma = "pix" | "cartao";
@@ -22,7 +23,7 @@ export function Checkout({ preco, temPix, linkCartao, whatsapp }: { preco: numbe
   const [gerando, start] = React.useTransition();
 
   const mensagem = (extra: string, id?: number | null) =>
-    `Oi! Quero assinar o Basik7${id ? ` (pedido #${id})` : ""}. ${extra}\nNome: ${nome || "-"}\nWhatsApp: ${celular || "-"}${email ? `\nE-mail: ${email}` : ""}${negocio ? `\nNegócio: ${negocio}` : ""}\nPlano: ${formatBRL(preco)}/mês`;
+    `Oi! Quero assinar o Basik7${id ? ` (pedido #${id})` : ""}. ${extra}\nNome: ${nome || "-"}\nWhatsApp: ${celular || "-"}${email ? `\nE-mail: ${email}` : ""}${negocio ? `\nNegócio: ${negocio}` : ""}\nPlano: ${DIAS_GRATIS} dias grátis, depois ${formatBRL(preco)}/mês`;
   const zap = (extra: string, id?: number | null) => (whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(mensagem(extra, id))}` : null);
 
   /** Registra o pedido (para aparecer na lista de assinaturas) e segue para o WhatsApp com o número dele. */
@@ -90,15 +91,15 @@ export function Checkout({ preco, temPix, linkCartao, whatsapp }: { preco: numbe
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
         <div>
-          <p className="text-11 font-semibold tracking-[0.12em] text-muted-foreground uppercase">Assinatura mensal</p>
+          <p className="text-13 font-semibold text-profit">{DIAS_GRATIS} dias grátis para testar</p>
           <p className="font-mono text-28 font-medium tracking-[-0.02em] tabular">
-            {formatBRL(preco)} <span className="font-sans text-13 font-normal text-muted-foreground">/ mês</span>
+            {formatBRL(preco)} <span className="font-sans text-13 font-normal text-muted-foreground">/ mês depois do teste</span>
           </p>
         </div>
         <p className="max-w-xs text-12 leading-relaxed text-muted-foreground">
           {forma === "pix"
-            ? "Pague este Pix para liberar um mês. Perto do vencimento você recebe o próximo; sem pagamento, o acesso encerra no fim do mês já pago."
-            : "No cartão, a assinatura renova sozinha todo mês até você cancelar."}
+            ? `Use ${DIAS_GRATIS} dias sem pagar nada. Depois, um Pix por mês; sem pagamento, o acesso encerra no fim do mês já pago.`
+            : `Use ${DIAS_GRATIS} dias sem pagar nada. Depois, no cartão, a assinatura renova sozinha todo mês até você cancelar.`}
         </p>
       </div>
 
@@ -139,7 +140,7 @@ export function Checkout({ preco, temPix, linkCartao, whatsapp }: { preco: numbe
             disabled={gerando}
             onClick={() =>
               start(async () => {
-                if (!temPix) return pedirNoWhats("Quero pagar por Pix.");
+                if (!temPix) return pedirNoWhats(`Quero começar os ${DIAS_GRATIS} dias grátis. Depois vou pagar por Pix.`);
                 const ped = await registrarPedido({ nome, whatsapp: celular, email, negocio, forma });
                 if (!ped.ok) return void toast.error(ped.error);
                 const r = await gerarPixAssinatura({ nome, negocio });
@@ -150,24 +151,24 @@ export function Checkout({ preco, temPix, linkCartao, whatsapp }: { preco: numbe
             }
             className="flex h-12 items-center justify-between rounded-control bg-foreground px-5 text-15 font-semibold text-background transition-transform duration-150 active:scale-[0.99] disabled:opacity-60"
           >
-            {gerando ? "Gerando…" : temPix ? "Gerar cobrança Pix" : "Pedir o Pix no WhatsApp"}
+            {gerando ? "Abrindo…" : temPix ? "Gerar cobrança Pix" : `Começar ${DIAS_GRATIS} dias grátis`}
             <ArrowRight className="size-5" strokeWidth={2} />
           </button>
         )
       ) : (
         <a
-          href={linkCartao ?? zap("Quero pagar no cartão.") ?? "#"}
+          href={linkCartao ?? zap(`Quero começar os ${DIAS_GRATIS} dias grátis. Depois vou pagar no cartão.`) ?? "#"}
           target="_blank"
           rel="noreferrer"
           onClick={(e) => {
             if (linkCartao || !whatsapp) return;
             e.preventDefault();
-            pedirNoWhats("Quero pagar no cartão.");
+            pedirNoWhats(`Quero começar os ${DIAS_GRATIS} dias grátis. Depois vou pagar no cartão.`);
           }}
           aria-disabled={!linkCartao && !whatsapp}
           className="flex h-12 items-center justify-between rounded-control bg-foreground px-5 text-15 font-semibold text-background transition-transform duration-150 active:scale-[0.99] aria-disabled:pointer-events-none aria-disabled:opacity-50"
         >
-          {linkCartao ? "Pagar com cartão" : "Pedir o link do cartão no WhatsApp"}
+          {linkCartao ? "Pagar com cartão" : `Começar ${DIAS_GRATIS} dias grátis`}
           <ArrowRight className="size-5" strokeWidth={2} />
         </a>
       )}
@@ -175,7 +176,7 @@ export function Checkout({ preco, temPix, linkCartao, whatsapp }: { preco: numbe
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-card bg-profit-soft p-4">
           <CheckCircle2 className="size-5 shrink-0 text-profit" strokeWidth={1.75} />
           <p className="min-w-0 flex-1 text-14">
-            <span className="font-semibold">{pedido.id ? `Pedido #${pedido.id} enviado.` : "Pedido enviado."}</span> Termine a conversa no WhatsApp para receber o Pix e liberar seu painel.
+            <span className="font-semibold">{pedido.id ? `Pedido #${pedido.id} enviado.` : "Pedido enviado."}</span> Termine a conversa no WhatsApp para liberar seus dias grátis.
           </p>
           {pedido.link && (
             <a href={pedido.link} className="text-14 font-medium text-profit underline-offset-4 hover-fine:underline">

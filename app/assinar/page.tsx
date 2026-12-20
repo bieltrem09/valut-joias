@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, Lock } from "lucide-react";
-import { BENEFICIOS } from "@/lib/plano";
+import { BENEFICIOS, DIAS_GRATIS } from "@/lib/plano";
 import { configAssinatura } from "@/lib/pix";
 import { formatBRL } from "@/lib/format";
 import { CartaoPlano } from "@/components/assinatura/cartao-plano";
@@ -34,16 +34,22 @@ export default function AssinarPage() {
           <span className="rounded-full bg-primary/12 px-3 py-1 text-11 font-semibold tracking-wide text-primary uppercase">Completo</span>
         </div>
 
-        <div className="flex items-end gap-2 border-t border-border pt-5">
-          <span className="font-mono text-[44px] leading-none font-medium tracking-[-0.03em] tabular">{formatBRL(preco)}</span>
-          <span className="pb-1 text-14 text-muted-foreground">/ mês · Pix ou cartão</span>
+        <div className="grid gap-3 border-t border-border pt-5">
+          <span className="w-fit rounded-full bg-profit-soft px-3 py-1 text-13 font-semibold text-profit">{DIAS_GRATIS} dias grátis para testar</span>
+          <div className="grid gap-1.5">
+            <div className="flex items-end gap-2">
+              <span className="font-mono text-[44px] leading-none font-medium tracking-[-0.03em] tabular">{formatBRL(preco)}</span>
+              <span className="pb-1 text-14 text-muted-foreground">/ mês</span>
+            </div>
+            <span className="text-13 text-muted-foreground">Só depois dos {DIAS_GRATIS} dias · Pix ou cartão</span>
+          </div>
         </div>
 
         <Link
           href="/assinar/checkout"
           className="flex h-12 items-center justify-center gap-2 rounded-control bg-primary px-5 text-15 font-semibold text-primary-foreground shadow-hairline transition-transform duration-150 active:scale-[0.98]"
         >
-          <Lock className="size-4" strokeWidth={2} /> Assinar Basik7 <ArrowRight className="size-4" strokeWidth={2} />
+          <Lock className="size-4" strokeWidth={2} /> Começar {DIAS_GRATIS} dias grátis <ArrowRight className="size-4" strokeWidth={2} />
         </Link>
 
         <ul className="grid divide-y divide-border">

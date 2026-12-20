@@ -1,3 +1,6 @@
+/** Dias de teste grátis antes da primeira cobrança. */
+export const DIAS_GRATIS = 7;
+
 /** O que o assinante do Basik7 recebe. Usado na página do plano e no checkout. */
 export const BENEFICIOS = [
   { titulo: "Painel de vendas com lucro real", texto: "Faturamento bruto e líquido do dia, do mês e desde o início, com o custo de cada placa descontado." },
